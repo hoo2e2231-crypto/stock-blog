@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ it.name }} · {{ site.title }}{% endblock %}
+{% block main %}
+<a class="back" href="{{ root }}index.html">목록으로</a>
+{% if it.error %}
+<h1>{{ it.name }}</h1>
+<p class="empty error">{{ it.error }}<br>config/watchlist.yaml의 종목명을 확인해 주세요.</p>
+{% else %}
+{% set a = it.a %}
+<div class="hero">
+  <div>
+    <h1>{{ it.name }}</h1>
+    <p class="sub">{{ it.stock.market }}{% if not demo %} · {{ it.stock.code }}{% endif %} · {{ a.asof }} 종가</p>
+  </div>
+  <div class="price">
+    <div class="big">{{ a.close|won }}</div>
+    <span class="{{ 'up' if a.change > 0 else 'down' if a.change < 0 else 'flat' }}">{{ a.change|num }}원 ({{ a.change_pct|pct(2) }})</span>
+  </div>
+</div>
+
+<section class="panel" aria-label="주가 흐름 방향">
+  <p class="verdict" style="margin-top:0"><span class="chip {{ a.tone }}">{{ a.label }}</span><strong>{{ a.summary }}</strong></p>
+  <div class="gauge-bar" role="img" aria-label="방향 점수 {{ a.score|round|int }}점 (0은 하락, 100은 상승)"><span class="gauge-pin" style="left: {{ a.score }}%"></span></div>
+  <div class="gauge-ends"><span>하락 쪽</span><span>상승 쪽</span></div>
+  <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label="최근 3개월 종가 흐름">
+    <polyline points="{{ a.spark }}" fill="none" stroke="var(--{{ a.tone }})" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+  </svg>
+  <div class="gauge-ends"><span>3개월 전</span><span>기준일</span></div>
+</section>
+
+<h2>왜 이렇게 봤나요</h2>
+<ul class="facts">
+  {% for f in a.facts %}<li class="{{ f.tone }}">{{ f.text }}</li>{% endfor %}
+</ul>
+
+<h2>숫자로 보기</h2>
+<dl>
+  <dt>최근 1주 수익률</dt><dd>{{ a.returns['5d']|pct }}</dd>
+  <dt>최근 1개월 수익률</dt><dd>{{ a.returns['20d']|pct }}</dd>
+  <dt>최근 3개월 수익률</dt><dd>{{ a.returns['60d']|pct }}</dd>
+  <dt>20일 평균선</dt><dd>{{ a.ma20|num }}{% if a.ma20 %}원{% endif %}</dd>
+  <dt>60일 평균선</dt><dd>{{ a.ma60|num }}{% if a.ma60 %}원{% endif %}</dd>
+  <dt>최근 1년 최고가 / 최저가</dt><dd>{{ a.hi52|num }}원 / {{ a.lo52|num }}원</dd>
+  <dt>최근 거래량 (평소 대비)</dt><dd>{{ a.vol_ratio|num(1) }}배</dd>
+</dl>
+
+<h2>최근 이슈</h2>
+<p class="empty">뉴스와 공시 분석은 아직 연결 전이에요. 연결되면 이곳에 호재와 악재가 나뉘어 쉬운 말로 풀이돼요.</p>
+{% endif %}
+{% endblock %}
