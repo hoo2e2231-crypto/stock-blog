@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>관심 종목 {{ items|length }}개</h1>
+<p class="sub">{{ asof }} 종가 기준으로 주가 흐름을 읽었어요. 종목을 누르면 이유를 볼 수 있어요.</p>
+<ul class="list">
+{% for it in items %}
+  <li>
+  {% if it.a %}
+    <a class="row" href="stock/{{ it.slug }}.html">
+      <div class="row-head">
+        <span class="name">{{ it.name }}</span>
+        <span class="price">{{ it.a.close|won }}
+          <span class="{{ 'up' if it.a.change > 0 else 'down' if it.a.change < 0 else 'flat' }}">{{ it.a.change_pct|pct(2) }}</span></span>
+      </div>
+      <div class="mini">
+        <span class="chip {{ it.a.tone }}">{{ it.a.label }}</span>
+        <div class="gauge-bar" role="img" aria-label="방향 점수 {{ it.a.score|round|int }}점"><span class="gauge-pin" style="left: {{ it.a.score }}%"></span></div>
+      </div>
+    </a>
+  {% else %}
+    <a class="row" href="stock/{{ it.slug }}.html">
+      <div class="row-head"><span class="name">{{ it.name }}</span><span class="error">분석하지 못했어요</span></div>
+    </a>
+  {% endif %}
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}
