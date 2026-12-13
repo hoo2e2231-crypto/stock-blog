@@ -27,10 +27,28 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: 분석하고 사이트 만들기
-        env:
-          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        run: python src/build_site.py
+      - - name: 분석하고 사이트 만들기
+  working-directory: ${{ github.workspace }}
+  shell: bash
+  run: |
+    echo "현재 작업 디렉터리:"
+    pwd
+
+    echo "저장소 파일 구조:"
+    ls -la
+
+    echo "build_site.py 파일 검색:"
+    find . -type f -name "build_site.py"
+
+    SCRIPT_PATH=$(find . -type f -name "build_site.py" -print -quit)
+
+    if [ -z "$SCRIPT_PATH" ]; then
+      echo "오류: build_site.py 파일을 찾을 수 없습니다."
+      exit 1
+    fi
+
+    echo "실행 파일: $SCRIPT_PATH"
+    python "$SCRIPT_PATH"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
